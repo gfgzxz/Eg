@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vocabulary Mastery Quiz</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            arabic: ['"IBM Plex Sans Arabic"', 'Tahoma', 'Arial', 'sans-serif'],
+          },
+          colors: {
+            canvas: '#F5F6F2',
+            surface: '#FFFFFF',
+            sage: {
+              50: '#F1F7F5',
+              100: '#DCECE7',
+              200: '#B8D9CF',
+              500: '#3D8475',
+              600: '#2E6D60',
+              700: '#24574C',
+              900: '#173731',
+            },
+            ink: {
+              900: '#1F2926',
+              700: '#3B4844',
+              500: '#64736E',
+              400: '#8A9893',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F5F6F2;
+      color: #1F2926;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-reveal {
+      animation: fadeSlideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .option-card {
+      transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.14s ease, box-shadow 0.18s ease;
+    }
+
+    .option-card:not(:disabled):hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px -6px rgba(46, 109, 96, 0.14);
+    }
+
+    .option-card:not(:disabled):active {
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body class="min-h-screen font-sans flex flex-col">
+
+  <!-- Top Header -->
+  <header class="w-full border-b border-stone-200/80 bg-white/80 backdrop-blur-md sticky top-0 z-20">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <button id="brandBtn" type="button" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <span class="w-8 h-8 rounded-xl bg-sage-600 text-white flex items-center justify-center shadow-sm group-hover:bg-sage-700 transition-colors">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+            <path d="m9 9.5 2 2 4-4" />
+          </svg>
+        </span>
+        <div>
+          <span class="font-semibold text-sm sm:text-base text-ink-900 tracking-tight block leading-none">VocabQuiz</span>
+          <span class="text-[11px] text-ink-500 hidden sm:block mt-0.5">English Definitions &bull; 60 Words</span>
+        </div>
+      </button>
+
+      <div id="headerQuizStats" class="hidden items-center gap-2 sm:gap-3">
+        <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sage-50 border border-sage-200/70 text-sage-700 text-xs font-semibold">
+          <svg class="w-3.5 h-3.5 text-sage-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+          <span id="scoreDisplay">0 / 0</span>
+        </div>
+        <button id="reshuffleBtn" type="button" title="Shuffle questions and options" class="inline-flex items-center gap-1 text-xs font-medium text-sage-700 hover:text-sage-900 px-2.5 py-1.5 rounded-lg bg-sage-50 hover:bg-sage-100 transition-colors">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 3 21 3 21 8" /><line x1="4" y1="20" x2="21" y2="3" />
+            <polyline points="21 16 21 21 16 21" /><line x1="15" y1="15" x2="21" y2="21" />
+            <line x1="4" y1="4" x2="9" y2="9" />
+          </svg>
+          <span class="hidden sm:inline">Shuffle</span>
+        </button>
+        <button id="quitBtn" type="button" class="text-xs font-medium text-ink-500 hover:text-ink-900 px-2.5 py-1.5 rounded-lg hover:bg-stone-100 transition-colors">
+          Menu
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-10 flex flex-col justify-center">
+
+    <!-- VIEW 1: SETUP / HOME -->
+    <section id="setupView" class="animate-reveal">
+      <div class="bg-white rounded-3xl border border-stone-200/90 shadow-sm p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-sage-700 bg-sage-50 px-3 py-1 rounded-full border border-sage-200/60">
+              Multiple Choice Practice
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-bold text-ink-900 mt-3 tracking-tight">
+              Match the Definition
+            </h1>
+            <p class="text-sm sm:text-base text-ink-500 mt-1.5 leading-relaxed">
+              Read each English definition and choose the right word out of 4 options. Arabic translations appear right below the question and every option once you answer.
+            </p>
+          </div>
+        </div>
+
+        <!-- Topic Selection -->
+        <div class="mb-6">
+          <div class="flex items-center justify-between mb-2.5">
+            <label class="text-xs font-semibold uppercase tracking-wider text-ink-500">Choose Unit</label>
+            <span id="selectedCountLabel" class="text-xs font-medium text-sage-700">60 words available</span>
+          </div>
+          <div id="unitPills" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+
+        <!-- Question Count -->
+        <div class="mb-7">
+          <label class="text-xs font-semibold uppercase tracking-wider text-ink-500 block mb-2.5">Quiz Length</label>
+          <div id="lengthPills" class="grid grid-cols-3 gap-2.5"></div>
+        </div>
+
+        <!-- Shuffle Settings -->
+        <div class="mb-7">
+          <label class="text-xs font-semibold uppercase tracking-wider text-ink-500 block mb-2.5">Shuffle Settings</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button id="toggleShuffleQuestions" type="button" role="switch" aria-checked="true" class="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border-2 border-sage-600 bg-sage-50/70 text-left transition-all">
+              <div>
+                <span class="block text-sm font-semibold text-sage-900">Shuffle Questions</span>
+                <span class="block text-xs text-ink-500 mt-0.5">Randomize question order</span>
+              </div>
+              <span class="toggle-track w-10 h-6 rounded-full bg-sage-600 p-0.5 transition-colors flex items-center justify-end shrink-0">
+                <span class="toggle-thumb w-5 h-5 rounded-full bg-white shadow-sm"></span>
+              </span>
+            </button>
+
+            <button id="toggleShuffleOptions" type="button" role="switch" aria-checked="true" class="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border-2 border-sage-600 bg-sage-50/70 text-left transition-all">
+              <div>
+                <span class="block text-sm font-semibold text-sage-900">Shuffle Options</span>
+                <span class="block text-xs text-ink-500 mt-0.5">Randomize A–D choices</span>
+              </div>
+              <span class="toggle-track w-10 h-6 rounded-full bg-sage-600 p-0.5 transition-colors flex items-center justify-end shrink-0">
+                <span class="toggle-thumb w-5 h-5 rounded-full bg-white shadow-sm"></span>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Start Button -->
+        <button id="startQuizBtn" type="button" class="w-full py-3.5 px-6 rounded-2xl bg-sage-600 hover:bg-sage-700 active:scale-[0.99] text-white font-semibold text-base shadow-sm transition-all flex items-center justify-center gap-2">
+          <span>Start Quiz</span>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14" /><path d="m12 5 7 7-7 7" />
+          </svg>
+        </button>
+
+        <!-- Study Tips Footer -->
+        <div class="mt-5 pt-5 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-400">
+          <span>Tip: Press <kbd class="px-1.5 py-0.5 rounded bg-stone-100 text-ink-700 font-mono text-[11px]">1</kbd>–<kbd class="px-1.5 py-0.5 rounded bg-stone-100 text-ink-700 font-mono text-[11px]">4</kbd> to answer &amp; <kbd class="px-1.5 py-0.5 rounded bg-stone-100 text-ink-700 font-mono text-[11px]">Enter</kbd> for next</span>
+          <button id="openWordListBtn" type="button" class="text-sage-700 hover:text-sage-900 font-medium underline underline-offset-2">
+            Browse all 60 words
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: ACTIVE QUIZ -->
+    <section id="quizView" class="hidden">
+      <!-- Progress Bar -->
+      <div class="mb-5">
+        <div class="flex items-center justify-between text-xs font-medium text-ink-500 mb-2">
+          <span id="questionCounter">Question 1 of 10</span>
+          <span id="unitBadge" class="px-2.5 py-0.5 rounded-full bg-white border border-stone-200 text-ink-700">Unit</span>
+        </div>
+        <div class="w-full h-2 bg-stone-200/80 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-sage-600 rounded-full transition-all duration-300 ease-out" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Question Card -->
+      <div class="bg-white rounded-3xl border border-stone-200/90 shadow-sm p-5 sm:p-8 mb-4">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-sage-700">Definition</span>
+          <button id="speakDefBtn" type="button" title="Listen to definition" class="inline-flex items-center gap-1 text-xs font-medium text-ink-500 hover:text-sage-700 px-2.5 py-1 rounded-lg hover:bg-sage-50 transition-colors">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+            </svg>
+            <span>Listen</span>
+          </button>
+        </div>
+
+        <h2 id="questionText" class="text-xl sm:text-2xl font-semibold text-ink-900 leading-snug">
+          <!-- Definition populated by JS -->
+        </h2>
+
+        <!-- Arabic Translation for Question (shown ONLY after answering) -->
+        <div id="questionTranslationWrap" class="hidden mt-3.5 pt-3 border-t border-stone-100 animate-reveal">
+          <p id="questionTranslation" dir="rtl" class="font-arabic text-sm text-ink-500 leading-relaxed text-right">
+            <!-- Arabic definition translation -->
+          </p>
+        </div>
+      </div>
+
+      <!-- 4 Options Grid -->
+      <div id="optionsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+        <!-- 4 option buttons generated by JS -->
+      </div>
+
+      <!-- Feedback + Next Button Bar -->
+      <div id="feedbackBar" class="hidden animate-reveal bg-white rounded-2xl border border-stone-200/90 p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+        <div class="flex items-center gap-3">
+          <div id="feedbackIcon" class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"></div>
+          <div>
+            <p id="feedbackTitle" class="text-sm font-semibold text-ink-900"></p>
+            <p id="feedbackSub" class="text-xs text-ink-500 mt-0.5"></p>
+          </div>
+        </div>
+        <button id="nextBtn" type="button" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-sm font-semibold transition-colors flex items-center justify-center gap-2 shrink-0">
+          <span id="nextBtnLabel">Next Question</span>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14" /><path d="m12 5 7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW 3: RESULTS -->
+    <section id="resultsView" class="hidden animate-reveal">
+      <div class="bg-white rounded-3xl border border-stone-200/90 shadow-sm p-6 sm:p-8 mb-5 text-center">
+        <div id="resultBadge" class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-sage-50 border border-sage-200 text-sage-700 mb-4">
+          <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" /><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+            <path d="M4 22h16" /><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+          </svg>
+        </div>
+
+        <h2 id="resultHeadline" class="text-2xl sm:text-3xl font-bold text-ink-900">Great work!</h2>
+        <p id="resultMessage" class="text-sm sm:text-base text-ink-500 mt-1.5"></p>
+
+        <!-- Stats Row -->
+        <div class="grid grid-cols-3 gap-3 max-w-md mx-auto my-6">
+          <div class="rounded-2xl bg-canvas border border-stone-200/70 p-3.5">
+            <div id="resPercent" class="text-2xl font-bold text-sage-700">0%</div>
+            <div class="text-xs text-ink-500 mt-0.5">Accuracy</div>
+          </div>
+          <div class="rounded-2xl bg-emerald-50/70 border border-emerald-200/60 p-3.5">
+            <div id="resCorrect" class="text-2xl font-bold text-emerald-700">0</div>
+            <div class="text-xs text-emerald-700/80 mt-0.5">Correct</div>
+          </div>
+          <div class="rounded-2xl bg-rose-50/70 border border-rose-200/60 p-3.5">
+            <div id="resWrong" class="text-2xl font-bold text-rose-700">0</div>
+            <div class="text-xs text-rose-700/80 mt-0.5">Incorrect</div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap items-center justify-center gap-2.5">
+          <button id="retryMistakesBtn" type="button" class="hidden px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold transition-colors">
+            Practice Missed Words
+          </button>
+          <button id="playAgainBtn" type="button" class="px-5 py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-sm font-semibold transition-colors">
+            Play Again
+          </button>
+          <button id="backToMenuBtn" type="button" class="px-5 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200/80 text-ink-700 text-sm font-semibold transition-colors">
+            Change Unit
+          </button>
+        </div>
+      </div>
+
+      <!-- Review List -->
+      <div class="bg-white rounded-3xl border border-stone-200/90 shadow-sm p-5 sm:p-7">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-base font-semibold text-ink-900">Answer Review</h3>
+          <span id="reviewCountLabel" class="text-xs text-ink-500"></span>
+        </div>
+        <div id="reviewList" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: WORD BANK MODAL -->
+    <div id="wordBankModal" class="hidden fixed inset-0 z-40 bg-ink-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl border border-stone-200 shadow-xl w-full max-w-2xl max-h-[82vh] flex flex-col overflow-hidden animate-reveal">
+        <div class="px-6 py-4 border-b border-stone-100 flex items-center justify-between gap-3">
+          <div>
+            <h3 class="font-bold text-ink-900 text-lg">Vocabulary Bank</h3>
+            <p class="text-xs text-ink-500">All 60 words with definitions and Arabic translations</p>
+          </div>
+          <button id="closeWordListBtn" type="button" class="w-8 h-8 rounded-full hover:bg-stone-100 flex items-center justify-center text-ink-500 hover:text-ink-900 transition-colors" aria-label="Close">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+          </button>
+        </div>
+        <div class="px-6 py-3 border-b border-stone-100 bg-canvas/60">
+          <input id="wordSearchInput" type="text" placeholder="Search English word or Arabic meaning..." class="w-full px-3.5 py-2 rounded-xl bg-white border border-stone-200 text-sm focus:outline-none focus:border-sage-500 focus:ring-2 focus:ring-sage-500/15" />
+        </div>
+        <div id="wordBankList" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-2.5"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    const VOCAB_DATA = [
+      // Unit 1: Transport & Daily Life
+      { id: 1, unit: 'Transport & Daily Life', word: 'drive', pos: 'v', defEn: 'to make a car, bus or train move, and control what it does.', wordAr: 'يقود (فعل)', defAr: 'قيادة سيارة أو حافلة أو قطار، والتحكم في حركتها.' },
+      { id: 2, unit: 'Transport & Daily Life', word: 'prefer', pos: 'v', defEn: 'to like somebody or something more than another person or thing.', wordAr: 'يُفَضِّل (فعل)', defAr: 'أن تُحب شخصاً أو شيئاً أكثر من شخص أو شيء آخر.' },
+      { id: 3, unit: 'Transport & Daily Life', word: 'report', pos: 'n', defEn: 'information about an event or situation.', wordAr: 'تقرير (اسم)', defAr: 'معلومات حول حدث أو موقف.' },
+      { id: 4, unit: 'Transport & Daily Life', word: 'result', pos: 'n', defEn: 'information which you get from something, like an exam, a survey, a medical test, etc.', wordAr: 'نتيجة (اسم)', defAr: 'معلومات تحصل عليها من شيء ما، مثل امتحان أو استطلاع رأي أو فحص طبي، وما إلى ذلك.' },
+      { id: 5, unit: 'Transport & Daily Life', word: 'ride', pos: 'v', defEn: 'to travel by sitting on a bike or motorbike, in a bus or metro, etc.', wordAr: 'يركب (فعل)', defAr: 'الانتقال عن طريق الجلوس على دراجة هوائية أو نارية، أو داخل حافلة أو قطار أنفاق، وما إلى ذلك.' },
+      { id: 6, unit: 'Transport & Daily Life', word: 'spend', pos: 'v', defEn: 'to use time by doing something.', wordAr: 'يَقْضِي (فعل)', defAr: 'استخدام الوقت في فعل شيء ما.' },
+      { id: 7, unit: 'Transport & Daily Life', word: 'take', pos: 'v', defEn: 'to travel somewhere using a taxi, bus or train.', wordAr: 'يأخذ (فعل)', defAr: 'السفر إلى مكان ما باستخدام سيارة أجرة أو حافلة أو قطار.' },
+
+      // Unit 2: Places & City Life
+      { id: 8, unit: 'Places & City Life', word: 'population', pos: 'n', defEn: 'the number of people living in a place.', wordAr: 'عدد السكان (اسم)', defAr: 'عدد الأشخاص الذين يعيشون في مكان ما.' },
+      { id: 9, unit: 'Places & City Life', word: 'expert', pos: 'n', defEn: 'somebody who has a lot of skill in or knowledge about something.', wordAr: 'خبير (اسم)', defAr: 'شخص يمتلك قدراً كبيراً من المهارة أو المعرفة حول شيء معين.' },
+      { id: 10, unit: 'Places & City Life', word: 'countryside', pos: 'n', defEn: 'land that is not in towns or cities and may have farms and fields.', wordAr: 'الريف (اسم)', defAr: 'أراضٍ تقع خارج المدن أو البلدات، وقد تحتوي على مزارع وحقول.' },
+      { id: 11, unit: 'Places & City Life', word: 'opportunity', pos: 'n', defEn: 'a chance to do something.', wordAr: 'فرصة (اسم)', defAr: 'إمكانية للقيام بشيء ما.' },
+      { id: 12, unit: 'Places & City Life', word: 'pollution', pos: 'n', defEn: 'damage caused to water, air and land by harmful materials or waste.', wordAr: 'التلوث (اسم)', defAr: 'الضرر الذي يلحق بالمياه والهواء والأرض نتيجة مواد ضارة أو نفايات.' },
+      { id: 13, unit: 'Places & City Life', word: 'modern', pos: 'adj', defEn: 'designed and made using the most recent ideas and methods.', wordAr: 'حديث (صفة)', defAr: 'مُصَمَّم ومصنوع باستخدام أحدث الأفكار والأساليب.' },
+      { id: 14, unit: 'Places & City Life', word: 'traffic', pos: 'n', defEn: 'the cars, lorries and other vehicles using a road.', wordAr: 'حركة المرور (اسم)', defAr: 'السيارات والشاحنات والمركبات الأخرى التي تستخدم الطريق.' },
+      { id: 15, unit: 'Places & City Life', word: 'capital', pos: 'n', defEn: 'the most important city in a country or state; where the government is.', wordAr: 'العاصمة (اسم)', defAr: 'المدينة الأكثر أهمية في دولة أو ولاية؛ حيث يوجد بها مقر الحكومة.' },
+      { id: 16, unit: 'Places & City Life', word: 'area', pos: 'n', defEn: 'a region or part of a larger place, like a country or city.', wordAr: 'منطقة (اسم)', defAr: 'إقليم أو جزء من مكان أكبر، مثل دولة أو مدينة.' },
+      { id: 17, unit: 'Places & City Life', word: 'cheap', pos: 'adj', defEn: 'not expensive, or costs less than usual.', wordAr: 'رخيص (صفة)', defAr: 'غير باهظ الثمن، أو أقل تكلفة من المعتاد.' },
+      { id: 18, unit: 'Places & City Life', word: 'city centre', pos: 'n', defEn: 'the main or central part of a city.', wordAr: 'وسط المدينة (اسم)', defAr: 'الجزء الرئيسي أو المركزي من المدينة.' },
+      { id: 19, unit: 'Places & City Life', word: 'expensive', pos: 'adj', defEn: 'costs a lot of money; not cheap.', wordAr: 'غالي / مُكلف (صفة)', defAr: 'يكلّف الكثير من المال؛ ليس رخيصاً.' },
+      { id: 20, unit: 'Places & City Life', word: 'local', pos: 'adj', defEn: 'relating to a particular area, city or town.', wordAr: 'محلي (صفة)', defAr: 'يتعلق بمنطقة أو مدينة أو بلدة مُعَيَّنة.' },
+      { id: 21, unit: 'Places & City Life', word: 'noisy', pos: 'adj', defEn: 'loud; makes a lot of noise.', wordAr: 'مُزْعِج / صاخِب (صفة)', defAr: 'عالي الصوت؛ يُحدث الكثير من الضوضاء.' },
+      { id: 22, unit: 'Places & City Life', word: 'quiet', pos: 'adj', defEn: 'makes little or no noise.', wordAr: 'هادئ (صفة)', defAr: 'يُصدر القليل من الضجيج أو لا يُصدر أي ضجيج على الإطلاق.' },
+
+      // Unit 3: Culture & Festivals
+      { id: 23, unit: 'Culture & Festivals', word: 'celebrate', pos: 'v', defEn: 'to do something enjoyable because it is a special occasion.', wordAr: 'يحتفل (فعل)', defAr: 'القيام بعمل ممتع بمناسبةٍ خاصة.' },
+      { id: 24, unit: 'Culture & Festivals', word: 'culture', pos: 'n', defEn: 'the habits, traditions and beliefs of a country.', wordAr: 'ثقافة (اسم)', defAr: 'عادات وتقاليد ومعتقدات بلدٍ ما.' },
+      { id: 25, unit: 'Culture & Festivals', word: 'fireworks', pos: 'n', defEn: 'small objects which explode to make a loud noise and bright colours in the night sky.', wordAr: 'ألعاب نارية (اسم)', defAr: 'أجسام صغيرة تنفجر لتُحدث ضجيجاً عالياً وألواناً زاهية في سماء الليل.' },
+      { id: 26, unit: 'Culture & Festivals', word: 'gift', pos: 'n', defEn: 'something that you give to somebody.', wordAr: 'هَدِيَّة (اسم)', defAr: 'شيءٌ تُقَدِّمُه لشخصٍ ما.' },
+      { id: 27, unit: 'Culture & Festivals', word: 'lucky', pos: 'adj', defEn: 'causing good things to happen.', wordAr: 'محظوظ (صفة)', defAr: 'ما يتسبب في حدوث أمور جيدة.' },
+      { id: 28, unit: 'Culture & Festivals', word: 'traditional', pos: 'adj', defEn: 'following ways of behaving or doing things that have continued in a group of people for a long time.', wordAr: 'تقليدي (صفة)', defAr: 'اتّباع أساليب وسلوكيات مستمرة لدى مجموعة من الناس منذ وقت طويل.' },
+      { id: 29, unit: 'Culture & Festivals', word: 'activities', pos: 'n', defEn: 'things people do for fun.', wordAr: 'أنشطة (اسم)', defAr: 'أشياء يقوم بها الناس من أجل المتعة والترفيه.' },
+      { id: 30, unit: 'Culture & Festivals', word: 'highlight', pos: 'n', defEn: 'most enjoyable part.', wordAr: 'الجزء الأكثر متعة / أهمية (اسم)', defAr: 'الجزء الأكثر متعة.' },
+      { id: 31, unit: 'Culture & Festivals', word: 'history', pos: 'n', defEn: 'something that has been done or experienced repeatedly over a long period.', wordAr: 'تاريخ (اسم)', defAr: 'شيء تم القيام به أو تجربته بشكل متكرر على مدى فترة طويلة.' },
+      { id: 32, unit: 'Culture & Festivals', word: 'popular', pos: 'adj', defEn: 'liked by many people.', wordAr: 'محبوب / ذو شعبية (صفة)', defAr: 'يحبه ويفضله الكثير من الناس.' },
+      { id: 33, unit: 'Culture & Festivals', word: 'take part', pos: 'phr v', defEn: 'do an activity with other people.', wordAr: 'يشارك (فعل مركب)', defAr: 'القيام بنشاط ما مع أشخاص آخرين.' },
+      { id: 34, unit: 'Culture & Festivals', word: 'visitors', pos: 'n', defEn: 'people who go to see a person or place.', wordAr: 'زوار / ضيوف (اسم)', defAr: 'أشخاص يذهبون لرؤية شخص ما أو زيارة مكان ما.' },
+
+      // Unit 4: Weather & Nature
+      { id: 35, unit: 'Weather & Nature', word: 'careful', pos: 'adj', defEn: "paying attention to what you do so that you don't have an accident.", wordAr: 'حَذِر / حريص (صفة)', defAr: 'الانتباه والتركيز فيما تفعله لتجنب وقوع حادث.' },
+      { id: 36, unit: 'Weather & Nature', word: 'drop', pos: 'v', defEn: 'to decrease; to fall or go down.', wordAr: 'ينخفض / يهبط (فعل)', defAr: 'ينخفض؛ يسقط أو يهبط.' },
+      { id: 37, unit: 'Weather & Nature', word: 'decide', pos: 'v', defEn: 'to choose between one possibility and another.', wordAr: 'يُقَرِّر (فعل)', defAr: 'أن تختار بين احتمال وآخر.' },
+      { id: 38, unit: 'Weather & Nature', word: 'shock', pos: 'n', defEn: 'a big, unpleasant surprise.', wordAr: 'صدمة (اسم)', defAr: 'مفاجأة كبيرة وغير سارة.' },
+      { id: 39, unit: 'Weather & Nature', word: 'rise', pos: 'v', defEn: 'to increase; to go up.', wordAr: 'يزداد / يرتفع (فعل)', defAr: 'يزداد؛ يرتفع.' },
+      { id: 40, unit: 'Weather & Nature', word: 'precipitation', pos: 'n', defEn: 'water that falls to the ground as rain or snow.', wordAr: 'هطول أمطار أو ثلوج (اسم)', defAr: 'المياه التي تسقط على الأرض على هيئة مطر أو ثلج.' },
+      { id: 41, unit: 'Weather & Nature', word: 'almost', pos: 'adv', defEn: 'nearly but not exactly.', wordAr: 'تقريباً (ظرف)', defAr: 'قريباً من الشيء ولكن ليس تماماً.' },
+      { id: 42, unit: 'Weather & Nature', word: 'cover', pos: 'v', defEn: 'to lie on the surface of something.', wordAr: 'يُغطي (فعل)', defAr: 'أن يقع على سطح شيء ما.' },
+      { id: 43, unit: 'Weather & Nature', word: 'dangerous', pos: 'adj', defEn: 'able to harm or hurt somebody or something.', wordAr: 'خطير (صفة)', defAr: 'قادر على إلحاق الضرر أو الأذى بشخص ما أو شيء ما.' },
+      { id: 44, unit: 'Weather & Nature', word: 'lasted', pos: 'v', defEn: 'continued for a period of time.', wordAr: 'استمرَّ / دامَ (فعل)', defAr: 'استمر لفترة زمنية محددة.' },
+      { id: 45, unit: 'Weather & Nature', word: 'lightning', pos: 'n', defEn: 'a flash of bright light in the sky during a storm.', wordAr: 'البرق (اسم)', defAr: 'وميض من الضوء الساطع في السماء أثناء العاصفة.' },
+      { id: 46, unit: 'Weather & Nature', word: 'thunder', pos: 'n', defEn: 'the sudden loud noise that comes after a flash of bright light in the sky during a storm.', wordAr: 'رعد (اسم)', defAr: 'الصوت المدوي والمفاجئ الذي يأتي بعد وميض ضوء ساطع في السماء أثناء العاصفة (بعد البرق).' },
+      { id: 47, unit: 'Weather & Nature', word: 'huge', pos: 'adj', defEn: 'very big.', wordAr: 'ضخم (صفة)', defAr: 'كبير جداً.' },
+
+      // Unit 5: Tech, Media & Learning
+      { id: 48, unit: 'Tech, Media & Learning', word: 'affect', pos: 'v', defEn: 'to influence somebody or something; to cause change.', wordAr: 'يؤثر (فعل)', defAr: 'التأثير على شخص أو شيء ما؛ إحداث تغيير.' },
+      { id: 49, unit: 'Tech, Media & Learning', word: 'creative', pos: 'adj', defEn: 'good at thinking of new ideas or creating new and unusual things.', wordAr: 'مبدع (صفة)', defAr: 'بارع في التفكير بأفكار جديدة أو ابتكار أشياء جديدة وغير مألوفة.' },
+      { id: 50, unit: 'Tech, Media & Learning', word: 'download', pos: 'v', defEn: 'to copy programs, music or other information electronically from the internet to your device (e.g. a computer).', wordAr: 'يُحمِّل / يُنزِّل (فعل)', defAr: 'نسخ برامج أو موسيقى أو معلومات أخرى إلكترونياً من الإنترنت إلى جهازك (مثل الحاسوب).' },
+      { id: 51, unit: 'Tech, Media & Learning', word: 'educational', pos: 'adj', defEn: 'providing or relating to teaching and learning.', wordAr: 'تعليمي (صفة)', defAr: 'يتعلق بالتعليم والتعلُّم أو يوفّرهما.' },
+      { id: 52, unit: 'Tech, Media & Learning', word: 'imagination', pos: 'n', defEn: 'the part of your mind that creates ideas or pictures of things that are not real or that you have not seen.', wordAr: 'خيال (اسم)', defAr: 'جزء من عقلك يبتكر أفكاراً أو صوراً لأشياء غير حقيقية أو لم يسبق لك رؤيتها.' },
+      { id: 53, unit: 'Tech, Media & Learning', word: 'improve', pos: 'v', defEn: 'to get better or to make something better.', wordAr: 'يُحسِّن / يُطوِّر (فعل)', defAr: 'أن يصبح أفضل أو يجعل شيئاً ما أفضل.' },
+      { id: 54, unit: 'Tech, Media & Learning', word: 'secret', pos: 'adj', defEn: 'not known or seen by other people.', wordAr: 'سري (صفة)', defAr: 'غير معروف أو غير مرئي للآخرين.' },
+      { id: 55, unit: 'Tech, Media & Learning', word: 'interests', pos: 'n', defEn: 'things you enjoy doing or learning about.', wordAr: 'اهتمامات (اسم)', defAr: 'أشياء تستمتع بالقيام بها أو التعلم عنها.' },
+      { id: 56, unit: 'Tech, Media & Learning', word: 'adverts', pos: 'n', defEn: 'pictures, short films, etc. that tell people about things they can buy.', wordAr: 'إعلانات (اسم)', defAr: 'صور، أو أفلام قصيرة، وما إلى ذلك، تُعرّف الناس بأشياء يمكنهم شراؤها.' },
+      { id: 57, unit: 'Tech, Media & Learning', word: 'security', pos: 'n', defEn: 'the things that are done to keep somebody or something safe.', wordAr: 'أمان / حماية (اسم)', defAr: 'الأشياء التي تُفعَل للحفاظ على سلامة شخصٍ أو شيءٍ ما.' },
+      { id: 58, unit: 'Tech, Media & Learning', word: 'record', pos: 'v', defEn: 'to store sounds, pictures or information on a camera, computer, smartphone or other device so that they can be used in the future.', wordAr: 'يُسجِّل (فعل)', defAr: 'تخزين أصوات أو صور أو معلومات على كاميرا أو حاسوب أو هاتف ذكي أو أي جهاز آخر، بحيث يمكن استخدامها في المستقبل.' },
+      { id: 59, unit: 'Tech, Media & Learning', word: 'collect', pos: 'v', defEn: 'to get things from different places and bring them together.', wordAr: 'يجمع (فعل)', defAr: 'جلب أشياء من أماكن مختلفة ووضعها معاً.' },
+      { id: 60, unit: 'Tech, Media & Learning', word: 'free', pos: 'adj', defEn: 'costing no money.', wordAr: 'مجاني (صفة)', defAr: 'لا يتطلب دفع مال.' }
+    ];
+
+    const UNITS = [
+      { id: 'all', label: 'All Units' },
+      { id: 'Transport & Daily Life', label: 'Transport & Daily Life' },
+      { id: 'Places & City Life', label: 'Places & City Life' },
+      { id: 'Culture & Festivals', label: 'Culture & Festivals' },
+      { id: 'Weather & Nature', label: 'Weather & Nature' },
+      { id: 'Tech, Media & Learning', label: 'Tech, Media & Learning' }
+    ];
+
+    const LETTERS = ['A', 'B', 'C', 'D'];
+
+    const state = {
+      selectedUnit: 'all',
+      quizLength: 10,
+      shuffleQuestions: true,
+      shuffleOptions: true,
+      questions: [],
+      currentIndex: 0,
+      answered: false,
+      score: 0,
+      history: [] // { item, options, chosenId, isCorrect }
+    };
+
+    // DOM Elements
+    const setupView = document.getElementById('setupView');
+    const quizView = document.getElementById('quizView');
+    const resultsView = document.getElementById('resultsView');
+    const headerQuizStats = document.getElementById('headerQuizStats');
+    const scoreDisplay = document.getElementById('scoreDisplay');
+    const unitPills = document.getElementById('unitPills');
+    const lengthPills = document.getElementById('lengthPills');
+    const selectedCountLabel = document.getElementById('selectedCountLabel');
+
+    const questionCounter = document.getElementById('questionCounter');
+    const unitBadge = document.getElementById('unitBadge');
+    const progressBar = document.getElementById('progressBar');
+    const questionText = document.getElementById('questionText');
+    const questionTranslationWrap = document.getElementById('questionTranslationWrap');
+    const questionTranslation = document.getElementById('questionTranslation');
+    const optionsContainer = document.getElementById('optionsContainer');
+    const feedbackBar = document.getElementById('feedbackBar');
+    const feedbackIcon = document.getElementById('feedbackIcon');
+    const feedbackTitle = document.getElementById('feedbackTitle');
+    const feedbackSub = document.getElementById('feedbackSub');
+    const nextBtn = document.getElementById('nextBtn');
+    const nextBtnLabel = document.getElementById('nextBtnLabel');
+
+    const wordBankModal = document.getElementById('wordBankModal');
+    const wordBankList = document.getElementById('wordBankList');
+    const wordSearchInput = document.getElementById('wordSearchInput');
+
+    // Utility: Fisher-Yates shuffle
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getPool(unitId) {
+      if (unitId === 'all') return VOCAB_DATA;
+      return VOCAB_DATA.filter((item) => item.unit === unitId);
+    }
+
+    // Build 3 distractors preferring same part of speech for fair challenge
+    function buildOptions(correctItem) {
+      const samePos = VOCAB_DATA.filter((w) => w.id !== correctItem.id && w.pos === correctItem.pos);
+      const others = VOCAB_DATA.filter((w) => w.id !== correctItem.id && w.pos !== correctItem.pos);
+      const picked = [];
+      const samePool = state.shuffleOptions ? shuffle(samePos) : samePos;
+      for (const candidate of samePool) {
+        if (picked.length < 3) picked.push(candidate);
+      }
+      if (picked.length < 3) {
+        const otherPool = state.shuffleOptions ? shuffle(others) : others;
+        for (const candidate of otherPool) {
+          if (picked.length < 3) picked.push(candidate);
+        }
+      }
+      const allFour = [correctItem, ...picked];
+      return state.shuffleOptions
+        ? shuffle(allFour)
+        : allFour.sort((a, b) => a.word.localeCompare(b.word));
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'en-GB';
+        utter.rate = 0.94;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        // Speech synthesis unavailable
+      }
+    }
+
+    function switchView(view) {
+      setupView.classList.add('hidden');
+      quizView.classList.add('hidden');
+      resultsView.classList.add('hidden');
+
+      if (view === 'setup') {
+        setupView.classList.remove('hidden');
+        headerQuizStats.classList.add('hidden');
+        headerQuizStats.classList.remove('flex');
+      } else if (view === 'quiz') {
+        quizView.classList.remove('hidden');
+        headerQuizStats.classList.remove('hidden');
+        headerQuizStats.classList.add('flex');
+      } else if (view === 'results') {
+        resultsView.classList.remove('hidden');
+        headerQuizStats.classList.add('hidden');
+        headerQuizStats.classList.remove('flex');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Render Setup Controls
+    function renderSetup() {
+      const pool = getPool(state.selectedUnit);
+      selectedCountLabel.textContent = `${pool.length} words available`;
+
+      unitPills.innerHTML = '';
+      UNITS.forEach((u) => {
+        const count = getPool(u.id).length;
+        const active = state.selectedUnit === u.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = active
+          ? 'flex items-center justify-between px-4 py-3 rounded-2xl border-2 border-sage-600 bg-sage-50/80 text-sage-900 text-sm font-semibold text-left transition-all'
+          : 'flex items-center justify-between px-4 py-3 rounded-2xl border border-stone-200 bg-white hover:border-sage-300 hover:bg-stone-50/70 text-ink-700 text-sm font-medium text-left transition-all';
+        btn.innerHTML = `
+          <span class="truncate pr-2">${u.label}</span>
+          <span class="text-xs px-2 py-0.5 rounded-full shrink-0 ${active ? 'bg-sage-600 text-white' : 'bg-stone-100 text-ink-500'}">${count}</span>
+        `;
+        btn.addEventListener('click', () => {
+          state.selectedUnit = u.id;
+          const newMax = getPool(u.id).length;
+          if (state.quizLength !== 'all' && state.quizLength > newMax) {
+            state.quizLength = 'all';
+          }
+          renderSetup();
+        });
+        unitPills.appendChild(btn);
+      });
+
+      const lengthChoices = [
+        { value: 10, label: '10 Questions', disabled: pool.length < 10 },
+        { value: 20, label: '20 Questions', disabled: pool.length < 20 },
+        { value: 'all', label: `All (${pool.length})`, disabled: false }
+      ];
+
+      lengthPills.innerHTML = '';
+      lengthChoices.forEach((choice) => {
+        const active = state.quizLength === choice.value;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.disabled = choice.disabled;
+        btn.className = choice.disabled
+          ? 'py-2.5 px-3 rounded-xl border border-stone-100 bg-stone-50 text-ink-400 text-xs sm:text-sm font-medium cursor-not-allowed'
+          : active
+            ? 'py-2.5 px-3 rounded-xl border-2 border-sage-600 bg-sage-50 text-sage-900 text-xs sm:text-sm font-semibold transition-all'
+            : 'py-2.5 px-3 rounded-xl border border-stone-200 bg-white hover:border-sage-300 text-ink-700 text-xs sm:text-sm font-medium transition-all';
+        btn.textContent = choice.label;
+        btn.addEventListener('click', () => {
+          state.quizLength = choice.value;
+          renderSetup();
+        });
+        lengthPills.appendChild(btn);
+      });
+    }
+
+    function updateToggleUI(btn, enabled) {
+      btn.setAttribute('aria-checked', String(enabled));
+      const track = btn.querySelector('.toggle-track');
+      if (enabled) {
+        btn.className = 'flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border-2 border-sage-600 bg-sage-50/70 text-left transition-all';
+        track.className = 'toggle-track w-10 h-6 rounded-full bg-sage-600 p-0.5 transition-colors flex items-center justify-end shrink-0';
+      } else {
+        btn.className = 'flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border border-stone-200 bg-white hover:border-sage-300 text-left transition-all';
+        track.className = 'toggle-track w-10 h-6 rounded-full bg-stone-300 p-0.5 transition-colors flex items-center justify-start shrink-0';
+      }
+    }
+
+    function renderShuffleToggles() {
+      updateToggleUI(document.getElementById('toggleShuffleQuestions'), state.shuffleQuestions);
+      updateToggleUI(document.getElementById('toggleShuffleOptions'), state.shuffleOptions);
+    }
+
+    // Start a Quiz Session
+    function startQuiz(customItems = null) {
+      const rawPool = customItems ? [...customItems] : [...getPool(state.selectedUnit)];
+      const source = state.shuffleQuestions ? shuffle(rawPool) : rawPool;
+      const limit = customItems
+        ? source.length
+        : state.quizLength === 'all'
+          ? source.length
+          : Math.min(state.quizLength, source.length);
+
+      state.questions = source.slice(0, limit).map((item) => ({
+        item,
+        options: buildOptions(item)
+      }));
+      state.currentIndex = 0;
+      state.answered = false;
+      state.score = 0;
+      state.history = [];
+
+      switchView('quiz');
+      renderQuestion();
+    }
+
+    // Render Current Question
+    function renderQuestion() {
+      const current = state.questions[state.currentIndex];
+      const total = state.questions.length;
+      state.answered = false;
+
+      scoreDisplay.textContent = `${state.score} / ${state.history.length}`;
+      questionCounter.textContent = `Question ${state.currentIndex + 1} of ${total}`;
+      unitBadge.textContent = current.item.unit;
+      progressBar.style.width = `${(state.currentIndex / total) * 100}%`;
+
+      // Capitalize first letter cleanly
+      const def = current.item.defEn;
+      questionText.textContent = def.charAt(0).toUpperCase() + def.slice(1);
+
+      // Hide question Arabic translation until user answers
+      questionTranslationWrap.classList.add('hidden');
+      questionTranslation.textContent = current.item.defAr;
+
+      // Hide feedback bar
+      feedbackBar.classList.add('hidden');
+
+      // Render 4 options
+      optionsContainer.innerHTML = '';
+      current.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.optionId = String(opt.id);
+        btn.className = 'option-card w-full text-left bg-white rounded-2xl border border-stone-200/90 hover:border-sage-400 p-4 sm:p-5 flex flex-col gap-1.5 focus:outline-none focus:ring-2 focus:ring-sage-500/30';
+
+        btn.innerHTML = `
+          <div class="flex items-center justify-between gap-3 w-full">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="option-letter w-7 h-7 rounded-lg bg-stone-100 text-ink-700 font-semibold text-xs flex items-center justify-center shrink-0 transition-colors">
+                ${LETTERS[idx]}
+              </span>
+              <span class="option-word font-semibold text-base sm:text-lg text-ink-900 truncate">
+                ${opt.word}
+              </span>
+            </div>
+            <span class="option-status-icon shrink-0 hidden"></span>
+          </div>
+          <div class="option-translation hidden pt-1.5 pl-10 animate-reveal">
+            <p dir="rtl" class="font-arabic text-xs text-ink-500 text-right leading-snug">
+              ${opt.wordAr}
+            </p>
+          </div>
+        `;
+
+        btn.addEventListener('click', () => handleSelectOption(opt.id));
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    function handleSelectOption(chosenId) {
+      if (state.answered) return;
+      state.answered = true;
+
+      const current = state.questions[state.currentIndex];
+      const correctId = current.item.id;
+      const isCorrect = chosenId === correctId;
+
+      if (isCorrect) state.score += 1;
+      state.history.push({
+        item: current.item,
+        options: current.options,
+        chosenId,
+        isCorrect
+      });
+
+      scoreDisplay.textContent = `${state.score} / ${state.history.length}`;
+      progressBar.style.width = `${((state.currentIndex + 1) / state.questions.length) * 100}%`;
+
+      // Reveal Arabic translation under the question
+      questionTranslationWrap.classList.remove('hidden');
+
+      // Update all 4 option cards and reveal Arabic translations under EVERY option
+      const buttons = optionsContainer.querySelectorAll('button[data-option-id]');
+      buttons.forEach((btn) => {
+        btn.disabled = true;
+        const optId = Number(btn.dataset.optionId);
+        const letterEl = btn.querySelector('.option-letter');
+        const statusIconEl = btn.querySelector('.option-status-icon');
+        const transEl = btn.querySelector('.option-translation');
+
+        // Always reveal smaller Arabic translation under each option
+        transEl.classList.remove('hidden');
+
+        if (optId === correctId) {
+          btn.classList.remove('bg-white', 'border-stone-200/90', 'hover:border-sage-400');
+          btn.classList.add('bg-emerald-50/90', 'border-emerald-500', 'ring-1', 'ring-emerald-500/30');
+          letterEl.classList.remove('bg-stone-100', 'text-ink-700');
+          letterEl.classList.add('bg-emerald-600', 'text-white');
+          statusIconEl.classList.remove('hidden');
+          statusIconEl.innerHTML = `<svg class="w-5 h-5 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>`;
+        } else if (optId === chosenId && !isCorrect) {
+          btn.classList.remove('bg-white', 'border-stone-200/90', 'hover:border-sage-400');
+          btn.classList.add('bg-rose-50/90', 'border-rose-400', 'ring-1', 'ring-rose-400/30');
+          letterEl.classList.remove('bg-stone-100', 'text-ink-700');
+          letterEl.classList.add('bg-rose-500', 'text-white');
+          statusIconEl.classList.remove('hidden');
+          statusIconEl.innerHTML = `<svg class="w-5 h-5 text-rose-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>`;
+        } else {
+          btn.classList.add('opacity-75');
+        }
+      });
+
+      // Show feedback bar
+      feedbackBar.classList.remove('hidden');
+      if (isCorrect) {
+        feedbackIcon.className = 'w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0';
+        feedbackIcon.innerHTML = `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+        feedbackTitle.textContent = 'Correct!';
+        feedbackTitle.className = 'text-sm font-semibold text-emerald-800';
+        feedbackSub.textContent = `"${current.item.word}" (${current.item.pos}) matches this definition.`;
+      } else {
+        feedbackIcon.className = 'w-9 h-9 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0';
+        feedbackIcon.innerHTML = `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`;
+        feedbackTitle.textContent = 'Incorrect';
+        feedbackTitle.className = 'text-sm font-semibold text-rose-800';
+        feedbackSub.textContent = `The correct answer is "${current.item.word}" (${current.item.pos}).`;
+      }
+
+      const isLast = state.currentIndex === state.questions.length - 1;
+      nextBtnLabel.textContent = isLast ? 'See Results' : 'Next Question';
+    }
+
+    function goNext() {
+      if (!state.answered) return;
+      if (state.currentIndex < state.questions.length - 1) {
+        state.currentIndex += 1;
+        renderQuestion();
+      } else {
+        renderResults();
+      }
+    }
+
+    function renderResults() {
+      switchView('results');
+
+      const total = state.history.length;
+      const correct = state.score;
+      const wrong = total - correct;
+      const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
+
+      document.getElementById('resPercent').textContent = `${pct}%`;
+      document.getElementById('resCorrect').textContent = String(correct);
+      document.getElementById('resWrong').textContent = String(wrong);
+
+      const headline = document.getElementById('resultHeadline');
+      const msg = document.getElementById('resultMessage');
+      if (pct === 100) {
+        headline.textContent = 'Perfect Score!';
+        msg.textContent = 'You got every single vocabulary word right.';
+      } else if (pct >= 80) {
+        headline.textContent = 'Great Job!';
+        msg.textContent = 'You have a strong grasp of these definitions.';
+      } else if (pct >= 50) {
+        headline.textContent = 'Good Progress!';
+        msg.textContent = 'Review the words you missed below and try another round.';
+      } else {
+        headline.textContent = 'Keep Practicing!';
+        msg.textContent = 'Use the Arabic translations below to reinforce the tricky words.';
+      }
+
+      const missedItems = state.history.filter((h) => !h.isCorrect).map((h) => h.item);
+      const retryMistakesBtn = document.getElementById('retryMistakesBtn');
+      if (missedItems.length > 0) {
+        retryMistakesBtn.classList.remove('hidden');
+        retryMistakesBtn.textContent = `Practice Missed Words (${missedItems.length})`;
+      } else {
+        retryMistakesBtn.classList.add('hidden');
+      }
+
+      document.getElementById('reviewCountLabel').textContent = `${total} questions`;
+      const reviewList = document.getElementById('reviewList');
+      reviewList.innerHTML = '';
+
+      state.history.forEach((entry, idx) => {
+        const chosenOpt = entry.options.find((o) => o.id === entry.chosenId);
+        const card = document.createElement('div');
+        card.className = entry.isCorrect
+          ? 'p-4 rounded-2xl border border-emerald-200/80 bg-emerald-50/40'
+          : 'p-4 rounded-2xl border border-rose-200/80 bg-rose-50/40';
+
+        const def = entry.item.defEn.charAt(0).toUpperCase() + entry.item.defEn.slice(1);
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-semibold text-ink-400">#${idx + 1}</span>
+                <span class="font-bold text-ink-900">${entry.item.word}</span>
+                <span class="text-xs text-ink-500">(${entry.item.pos})</span>
+                <span dir="rtl" class="font-arabic text-xs text-sage-700 font-medium">${entry.item.wordAr}</span>
+              </div>
+              <p class="text-sm text-ink-700 mt-1">${def}</p>
+              <p dir="rtl" class="font-arabic text-xs text-ink-500 text-right mt-1">${entry.item.defAr}</p>
+              ${!entry.isCorrect && chosenOpt ? `<p class="text-xs text-rose-700 mt-2">Your answer: <span class="font-semibold">${chosenOpt.word}</span></p>` : ''}
+            </div>
+            <span class="shrink-0 mt-0.5 px-2.5 py-1 rounded-full text-[11px] font-semibold ${entry.isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+              ${entry.isCorrect ? 'Correct' : 'Missed'}
+            </span>
+          </div>
+        `;
+        reviewList.appendChild(card);
+      });
+    }
+
+    // Word Bank Modal
+    function renderWordBank(query = '') {
+      const q = query.trim().toLowerCase();
+      const filtered = VOCAB_DATA.filter(
+        (w) =>
+          w.word.toLowerCase().includes(q) ||
+          w.defEn.toLowerCase().includes(q) ||
+          w.wordAr.includes(query.trim()) ||
+          w.defAr.includes(query.trim()) ||
+          w.unit.toLowerCase().includes(q)
+      );
+
+      wordBankList.innerHTML = '';
+      if (filtered.length === 0) {
+        wordBankList.innerHTML = `<p class="text-center text-sm text-ink-500 py-8">No matching words found.</p>`;
+        return;
+      }
+
+      filtered.forEach((w) => {
+        const row = document.createElement('div');
+        row.className = 'p-3.5 rounded-2xl border border-stone-200/80 bg-canvas/50 hover:bg-sage-50/40 transition-colors';
+        row.innerHTML = `
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2">
+              <span class="font-semibold text-ink-900">${w.word}</span>
+              <span class="text-xs text-ink-500">(${w.pos})</span>
+            </div>
+            <span dir="rtl" class="font-arabic text-xs font-medium text-sage-700">${w.wordAr}</span>
+          </div>
+          <p class="text-xs sm:text-sm text-ink-700 mt-1">${w.defEn}</p>
+          <p dir="rtl" class="font-arabic text-xs text-ink-500 text-right mt-1">${w.defAr}</p>
+        `;
+        wordBankList.appendChild(row);
+      });
+    }
+
+    // Event Listeners
+    document.getElementById('startQuizBtn').addEventListener('click', () => startQuiz());
+    document.getElementById('toggleShuffleQuestions').addEventListener('click', () => {
+      state.shuffleQuestions = !state.shuffleQuestions;
+      renderShuffleToggles();
+    });
+    document.getElementById('toggleShuffleOptions').addEventListener('click', () => {
+      state.shuffleOptions = !state.shuffleOptions;
+      renderShuffleToggles();
+    });
+    document.getElementById('reshuffleBtn').addEventListener('click', () => {
+      state.shuffleQuestions = true;
+      state.shuffleOptions = true;
+      renderShuffleToggles();
+      const currentItems = state.questions.map((q) => q.item);
+      startQuiz(currentItems.length > 0 ? currentItems : null);
+    });
+    document.getElementById('nextBtn').addEventListener('click', goNext);
+    document.getElementById('playAgainBtn').addEventListener('click', () => startQuiz());
+    document.getElementById('backToMenuBtn').addEventListener('click', () => switchView('setup'));
+    document.getElementById('quitBtn').addEventListener('click', () => switchView('setup'));
+    document.getElementById('brandBtn').addEventListener('click', () => switchView('setup'));
+
+    document.getElementById('retryMistakesBtn').addEventListener('click', () => {
+      const missed = state.history.filter((h) => !h.isCorrect).map((h) => h.item);
+      if (missed.length > 0) startQuiz(missed);
+    });
+
+    document.getElementById('speakDefBtn').addEventListener('click', () => {
+      const current = state.questions[state.currentIndex];
+      if (current) speakText(current.item.defEn);
+    });
+
+    document.getElementById('openWordListBtn').addEventListener('click', () => {
+      wordSearchInput.value = '';
+      renderWordBank('');
+      wordBankModal.classList.remove('hidden');
+    });
+
+    document.getElementById('closeWordListBtn').addEventListener('click', () => {
+      wordBankModal.classList.add('hidden');
+    });
+
+    wordBankModal.addEventListener('click', (e) => {
+      if (e.target === wordBankModal) wordBankModal.classList.add('hidden');
+    });
+
+    wordSearchInput.addEventListener('input', (e) => {
+      renderWordBank(e.target.value);
+    });
+
+    // Keyboard Shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (!wordBankModal.classList.contains('hidden')) {
+        if (e.key === 'Escape') wordBankModal.classList.add('hidden');
+        return;
+      }
+      if (quizView.classList.contains('hidden')) return;
+
+      if (!state.answered) {
+        const keyMap = { '1': 0, '2': 1, '3': 2, '4': 3, 'a': 0, 'b': 1, 'c': 2, 'd': 3 };
+        const idx = keyMap[e.key.toLowerCase()];
+        if (idx !== undefined) {
+          const current = state.questions[state.currentIndex];
+          if (current && current.options[idx]) {
+            handleSelectOption(current.options[idx].id);
+          }
+        }
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        goNext();
+      }
+    });
+
+    // Init
+    renderSetup();
+    renderShuffleToggles();
+  </script>
+</body>
+</html>
